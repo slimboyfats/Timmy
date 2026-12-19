@@ -66,7 +66,7 @@ export function loadContent(files: readonly ContentFile[]): Content {
   function flatten(id: string, chain: string[]): GadgetSource {
     if (chain.includes(id)) throw new ContentError([`cyclic extends: ${[...chain, id].join(' -> ')}`]);
     const src = sourceById.get(id);
-    if (!src) throw new ContentError([`${chain.at(-1)} extends missing gadget ${id}`]);
+    if (!src) throw new ContentError([`${chain[chain.length - 1]} extends missing gadget ${id}`]);
     if (!src.extends) return src;
     const parent = flatten(src.extends, [...chain, id]);
     const merged: GadgetSource = { ...parent, ...src };

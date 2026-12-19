@@ -345,7 +345,7 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
   };
 
   const undo = () => {
-    const prev = history.at(-1);
+    const prev = history[history.length - 1];
     if (!prev || running) return;
     setHistory(history.slice(0, -1));
     setLayoutState(prev);

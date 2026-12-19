@@ -26,7 +26,7 @@ export async function startPageServer(
   await build({
     root,
     logLevel: 'warn',
-    build: { outDir: OUT, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 4096 },
+    build: { outDir: OUT, emptyOutDir: true, chunkSizeWarningLimit: 4096 },
   });
   const server: Server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url ?? '/', 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
