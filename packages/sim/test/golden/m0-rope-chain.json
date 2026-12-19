@@ -1,0 +1,17 @@
+{
+  "ticks": 600,
+  "seed": 1,
+  "every60": [
+    "66d3d774",
+    "addb2ece",
+    "0ddc9604",
+    "547786cd",
+    "35858f71",
+    "474f9ef6",
+    "aa4ceba1",
+    "3e328def",
+    "aafab9d9",
+    "22c70d9b"
+  ],
+  "final": "22c70d9b"
+}
