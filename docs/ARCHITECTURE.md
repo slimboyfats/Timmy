@@ -1,0 +1,89 @@
+# Timmy — Architecture
+
+How the requirements in [REQUIREMENTS.md](REQUIREMENTS.md) map onto code. When the two disagree, the requirements win and this file is updated.
+
+## Packages
+
+```
+packages/
+  shared/   @timmy/shared   Zod schemas, ids, schema migrations, shared types
+  sim/      @timmy/sim      deterministic kernel: tick, PRNG, physics adapter, channels, behaviours, state hash
+  content/  @timmy/content  manifests (gadgets, parts, puzzles), loader, resolver, ids lock
+  client/   @timmy/client   Vite + React app: Canvas 2D renderer, parts kit, Sandbox, Puzzle mode
+  capture/  @timmy/capture  headless rig runner, GIF and contact-sheet capture, cross-browser checks
+tools/      offline generators (gadget, machine, puzzle checks), scaffold, speech build
+```
+
+Dependency direction (no cycles):
+
+```
+shared  <-  sim  <-  content  <-  client
+                          ^           ^
+                          +-- capture-+
+```
+
+- `shared` depends on nothing in the repo.
+- `sim` depends on `shared` for types only. It never imports `content`, so it cannot name a gadget.
+- `content` registers behaviour modules with `sim` and supplies resolved manifests.
+- `client` and `capture` both drive the same `sim` run, so a scene plays identically in the browser and headless.
+- Generators in `tools/` run offline. The device never loads them.
+
+## Simulation kernel (`@timmy/sim`)
+
+- **Run.** A run owns a fixed tick counter, one seeded PRNG and the physics world. Time is the tick number; there is no wall clock.
+- **Physics adapter.** The only module that imports `@dimforge/rapier2d-deterministic`. It exposes bodies, shapes, joints and contacts through kernel types, so Rapier can be swapped out.
+- **Order.** Bodies, colliders and joints live in arrays and are created and removed in a fixed order. Contact events are sorted before behaviours see them.
+- **Math.** No transcendental `Math.*`. Angles come from a fixed table; rotations use table lookups. A lint rule enforces this in `sim` and behaviour modules.
+- **State hash.** After every tick the kernel hashes body positions, rotations, velocities, tags and channel state into a stable 32-bit (FNV-1a over a fixed-layout buffer) hash. Golden tests compare hash sequences; replays store the seed, layout and expected hashes.
+- **Extension point.** The world steps a list of layers. Rigid bodies are the only layer now; fluids or particles can be added beside it later without changing behaviours.
+
+### Channels
+
+| Channel | Kernel concept | Sensors read | Effects write |
+|---|---|---|---|
+| Physics | contacts, forces, joints | contact, proximity | push, impulse, attract |
+| Signal | on/off per colour, latched per tick | powered colour | emit colour |
+| State | tag sets per body, reaction rules | tag gained/lost | add/remove tag |
+
+Signal and state changes made during tick *n* are visible to sensors in tick *n + 1*, so evaluation order inside a tick cannot change the result.
+
+### Behaviours
+
+A behaviour module is `{ id, version, schema, create(params, api) }`. `api` is a `SimApi`: bodies, shapes, tags, PRNG and `emit`. Nothing else is reachable. The module version is part of a golden hash's key, so a behaviour change forces a deliberate golden update.
+
+## Content (`@timmy/content`, schemas in `@timmy/shared`)
+
+- One folder per item; adding a folder registers it. Each folder has a manifest, a test and a rig scenario (created by the scaffold command).
+- Manifests carry `schemaVersion`; migrations upgrade old ones on load.
+- **Resolver** runs at startup: `extends` (inherit whole item) and `use` (reference a building block, override what differs) are flattened into plain manifests. Missing or cyclic references fail the load.
+- **Modifiers** (big, sticky, flipped) are applied by the resolver, not by behaviours.
+- **Ids lock.** A committed file lists every id ever issued. Tests fail if an id disappears or changes meaning.
+
+## Rendering (`@timmy/client`)
+
+- Canvas 2D. A gadget's look is assembled from code-drawn parts in the parts kit, as named in its manifest's `look`.
+- The renderer reads sim state; it never writes it. Rendering runs at display rate and interpolates between fixed ticks.
+- PixiJS only when effects need it.
+
+## Test rig and capture (`@timmy/capture`)
+
+- Each gadget and modifier has a rig scenario: a ball, the gadget, a fixed number of ticks. Pass criteria: the ball's path changes, the ball is free within five seconds, speeds stay under a limit, and the look differs from every gadget with different behaviour.
+- Golden hashes live beside the scenario. `UPDATE_GOLDEN=1` rewrites them; nothing else does.
+- Capture renders the scenario headless in Chromium (Playwright) to a GIF and a contact sheet per item.
+- The determinism check runs one scene in Node, Chromium, Firefox and WebKitGTK and compares the hash sequences.
+
+## Verification
+
+`pnpm verify` = lint + typecheck + unit tests + golden hashes + cross-browser determinism. CI and every session run the same command.
+
+## Generation (offline, `tools/`)
+
+Gadget generator, machine generator and puzzle checks run in Node against `@timmy/sim`. Their output is ordinary manifests and puzzles that a person approves before they are committed. See REQUIREMENTS §7.
+
+## Decisions
+
+| Decision | Status |
+|---|---|
+| Ropes: Rapier rope joint vs. chain of bodies | Open, settled in M0 |
+| Hash function | FNV-1a 32-bit over a fixed-layout buffer (M0) |
+| Preview host for per-branch deploys | Open |
