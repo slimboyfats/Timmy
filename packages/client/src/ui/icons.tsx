@@ -57,3 +57,11 @@ export const ClearIcon = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
+export const RotateDeviceIcon = () => (
+  <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <rect x="7" y="2.5" width="10" height="16" rx="2" />
+    <rect x="3.5" y="13" width="16" height="9" rx="2" fill="currentColor" opacity="0.25" />
+    <path d="M19.5 6.5a5 5 0 0 1 1.5 4" />
+    <path d="M21.5 8.5 21 10.5l-2-.8" />
+  </svg>
+);

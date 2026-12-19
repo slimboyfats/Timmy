@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import gifenc from 'gifenc';
-import { chromium, type Page } from 'playwright';
+import { chromium, devices, type Page } from 'playwright';
 import { startPageServer } from './page-server.ts';
 
 const OUT = fileURLToPath(new URL('../../../captures/m1/', import.meta.url));
@@ -56,6 +56,21 @@ try {
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${OUT}sandbox-placed.png` });
   await page.close();
+
+  // Smoke: small screens must load and run without errors (a phone in
+  // landscape is the minimum; a negative size once crashed the renderer there).
+  for (const name of ['Pixel 7 landscape', 'Pixel 7', 'Galaxy Tab S4 landscape']) {
+    const ctx = await browser.newContext({ ...devices[name] });
+    const small = await ctx.newPage();
+    const errors: string[] = [];
+    small.on('pageerror', (e) => errors.push(String(e)));
+    await small.goto(server.url + '?capture');
+    await small.waitForFunction(() => (window as unknown as { __sandbox?: unknown }).__sandbox, null, { timeout: 15000 }).catch(() => undefined);
+    await (await hooks(small)).evaluate((h) => { h.go(); h.step(240); }).catch((e) => errors.push(String(e)));
+    if (name === 'Pixel 7 landscape') await small.screenshot({ path: `${OUT}sandbox-phone.png` });
+    if (errors.length || (await small.locator('.crash').count())) failures.push(`${name}: ${errors.join('; ') || 'crash screen'}`);
+    await ctx.close();
+  }
 
   // The run, filmed by stepping the clock: device scale 1, frames read from the canvas.
   const film = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
@@ -119,7 +134,7 @@ try {
   await browser.close();
   await server.close();
 }
-console.log('captures/m1/: sandbox-edit.png, sandbox-selected.png, sandbox-dragging.png, sandbox-placed.png, sandbox-run.gif, sandbox-run-sheet.png');
+console.log('captures/m1/: sandbox-edit.png, sandbox-selected.png, sandbox-dragging.png, sandbox-placed.png, sandbox-phone.png, sandbox-run.gif, sandbox-run-sheet.png');
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);

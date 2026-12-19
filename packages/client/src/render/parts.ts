@@ -137,7 +137,7 @@ const plate: PartDraw = ({ ctx, shape, s, color }) => {
   }
   // top highlight
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  roundRect(ctx, -w / 2 + line(s), -h / 2 + line(s) * 0.6, w - line(s) * 2, Math.max(2, h * 0.22), r);
+  roundRect(ctx, -w / 2 + line(s), -h / 2 + line(s) * 0.6, Math.max(0, w - line(s) * 2), Math.max(2, h * 0.22), r);
   ctx.fill();
   ctx.restore();
   roundRect(ctx, -w / 2, -h / 2, w, h, r);

@@ -12,6 +12,7 @@ import { toScreen, toWorld, type View } from '../render/view.ts';
 import { GadgetIcon } from '../ui/GadgetIcon.tsx';
 import {
   ClearIcon,
+  RotateDeviceIcon,
   FlipIcon,
   PlayIcon,
   RotateLeftIcon,
@@ -23,7 +24,8 @@ import {
 import { bodyBounds, hitBody } from './geometry.ts';
 import { loadLayout, saveLayout } from './storage.ts';
 
-const TRAY_H = 132;
+/** Tray height: roomy on tablets, compact on phones in landscape. */
+const trayHeight = (h: number) => (h < 500 ? 92 : 132);
 /** Extra reach around thin gadgets so small fingers can grab them. */
 const FINGER_SLOP = 0.25;
 const MAX_STEPS_PER_FRAME = 4;
@@ -49,7 +51,7 @@ declare global {
 }
 
 function computeView(w: number, h: number, dpr: number): View {
-  const areaH = h - TRAY_H;
+  const areaH = h - trayHeight(h);
   const scale = Math.min((w - 24) / WORLD.width, (areaH - 16) / (WORLD.height + 0.9));
   return {
     scale,
@@ -252,7 +254,7 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
     },
     [view],
   );
-  const overTray = useCallback((e: { clientY: number }) => e.clientY > size.h - TRAY_H, [size.h]);
+  const overTray = useCallback((e: { clientY: number }) => e.clientY > size.h - trayHeight(size.h), [size.h]);
 
   const onCanvasDown = (e: React.PointerEvent) => {
     if (running) return;
@@ -357,6 +359,13 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
     <div className={`sandbox${running ? ' is-running' : ''}`}>
       <canvas ref={canvasRef} className="scene" onPointerDown={onCanvasDown} />
 
+      {size.h > size.w && (
+        <div className="rotate-hint" aria-label="Vrid skärmen">
+          <RotateDeviceIcon />
+          <div className="rotate-title">VRID SKÄRMEN</div>
+        </div>
+      )}
+
       <div className="corner corner-left">
         <button className="round small" aria-label="Ångra" onClick={undo} disabled={running || history.length === 0}>
           <UndoIcon />
@@ -410,10 +419,10 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
         </div>
       )}
 
-      <div className={`tray${drag?.overTray && drag.kind === 'move' ? ' is-drop' : ''}`} style={{ height: TRAY_H }}>
+      <div className={`tray${drag?.overTray && drag.kind === 'move' ? ' is-drop' : ''}`} style={{ height: trayHeight(size.h) }}>
         {content.gadgets.map((g) => (
           <button key={g.id} className="tray-item" onPointerDown={(e) => startNew(g, e)} disabled={running} data-gadget={g.id}>
-            <GadgetIcon gadget={g} size={76} />
+            <GadgetIcon gadget={g} size={size.h < 500 ? 50 : 76} />
             <span className="label">{g.meta.name}</span>
           </button>
         ))}
