@@ -1,0 +1,11 @@
+{
+  "id": "gadget.domino",
+  "schemaVersion": 1,
+  "meta": { "name": "DOMINO", "words": ["domino"] },
+  "body": "dynamic",
+  "colliders": [{ "shape": { "type": "box", "width": 0.22, "height": 1.1 } }],
+  "material": { "use": "material.wood", "density": 0.8 },
+  "tags": ["#wood"],
+  "behaviours": [],
+  "look": { "parts": [{ "part": "part.tile", "color": "yellow" }] }
+}

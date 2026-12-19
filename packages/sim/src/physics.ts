@@ -29,6 +29,16 @@ function colliderFor(shape: ShapeSpec): RAPIER.ColliderDesc {
       return RAPIER.ColliderDesc.ball(shape.radius);
     case 'box':
       return RAPIER.ColliderDesc.cuboid(shape.halfWidth, shape.halfHeight);
+    case 'polygon': {
+      const pts = new Float32Array(shape.points.length * 2);
+      for (let i = 0; i < shape.points.length; i++) {
+        pts[i * 2] = shape.points[i]!.x;
+        pts[i * 2 + 1] = shape.points[i]!.y;
+      }
+      const desc = RAPIER.ColliderDesc.convexHull(pts);
+      if (!desc) throw new Error('polygon is not a valid convex shape');
+      return desc;
+    }
   }
 }
 
@@ -49,12 +59,21 @@ export class PhysicsWorld {
     const desc =
       spec.kind === 'fixed' ? RAPIER.RigidBodyDesc.fixed() : RAPIER.RigidBodyDesc.dynamic();
     desc.setTranslation(spec.position.x, spec.position.y);
+    if (spec.angle !== undefined) desc.setRotation(spec.angle);
     const body = this.#world.createRigidBody(desc);
-    const collider = colliderFor(spec.shape)
-      .setDensity(spec.material.density)
-      .setFriction(spec.material.friction)
-      .setRestitution(spec.material.restitution);
-    this.#world.createCollider(collider, body);
+    for (let i = 0; i < spec.colliders.length; i++) {
+      const c = spec.colliders[i]!;
+      const collider = colliderFor(c.shape)
+        .setDensity(spec.material.density)
+        .setFriction(spec.material.friction)
+        .setRestitution(spec.material.restitution);
+      if (spec.material.restitutionCombine === 'max') {
+        collider.setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Max);
+      }
+      if (c.offset) collider.setTranslation(c.offset.x, c.offset.y);
+      if (c.angle !== undefined) collider.setRotation(c.angle);
+      this.#world.createCollider(collider, body);
+    }
     this.#bodies.push(body);
   }
 

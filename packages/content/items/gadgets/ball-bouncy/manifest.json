@@ -1,0 +1,8 @@
+{
+  "id": "gadget.ball-bouncy",
+  "schemaVersion": 1,
+  "extends": "gadget.ball",
+  "meta": { "name": "STUDSBOLL", "words": ["studs", "boll"] },
+  "material": { "use": "material.rubber", "bounce": 0.9, "density": 0.6 },
+  "look": { "parts": [{ "part": "part.ball", "color": "green" }] }
+}

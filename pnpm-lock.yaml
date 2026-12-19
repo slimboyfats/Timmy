@@ -26,6 +26,9 @@ importers:
 
   packages/capture:
     dependencies:
+      '@timmy/content':
+        specifier: workspace:*
+        version: link:../content
       '@timmy/sim':
         specifier: workspace:*
         version: link:../sim
@@ -39,6 +42,25 @@ importers:
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@26.6.12)
+
+  packages/content:
+    dependencies:
+      '@timmy/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@timmy/sim':
+        specifier: workspace:*
+        version: link:../sim
+    devDependencies:
+      vite:
+        specifier: ^8.4.4
+        version: 8.4.4(@types/node@26.6.12)
+
+  packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/sim:
     dependencies:
@@ -845,6 +867,9 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@cacheable/memory@2.2.2':
@@ -1525,3 +1550,5 @@ snapshots:
   word-wrap@1.2.5: {}
 
   yocto-queue@0.1.0: {}
+
+  zod@4.6.7: {}

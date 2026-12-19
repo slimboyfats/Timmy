@@ -1,4 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["packages/sim/src", "packages/sim/test", "*.ts"]
+  "include": [
+    "packages/sim/src",
+    "packages/sim/test",
+    "packages/shared/src",
+    "packages/shared/test",
+    "packages/content/src",
+    "packages/content/test",
+    "*.ts"
+  ]
 }

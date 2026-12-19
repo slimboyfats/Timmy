@@ -3,14 +3,29 @@
  * Exposes window.timmy; the Node scripts drive it through a WebDriver or Playwright.
  */
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
-import { Run, hashSequence, initPhysics, m0RopeScene, type RopeStyle } from '@timmy/sim';
+import { Run, hashSequence, initPhysics, m0RopeScene, type SceneSpec } from '@timmy/sim';
+import { SAMPLE_MACHINE, buildScene, bundledContent } from '@timmy/content';
 import { drawRun, type View } from './draw.ts';
 
 const VIEW: View = { width: 560, height: 320, scale: 30, originX: 250, originY: 300 };
 
-async function hashes(style: RopeStyle, seed: number, ticks: number): Promise<number[]> {
+/** Scenes the Node scripts can ask for by name. */
+export type SceneName = 'm0-rope-chain' | 'm0-rope-joint' | 'sample-machine';
+
+function sceneByName(name: SceneName): SceneSpec {
+  switch (name) {
+    case 'm0-rope-chain':
+      return m0RopeScene('chain');
+    case 'm0-rope-joint':
+      return m0RopeScene('rope-joint');
+    case 'sample-machine':
+      return buildScene(SAMPLE_MACHINE, bundledContent());
+  }
+}
+
+async function hashes(name: SceneName, seed: number, ticks: number): Promise<number[]> {
   await initPhysics();
-  return hashSequence(m0RopeScene(style), seed, ticks);
+  return hashSequence(sceneByName(name), seed, ticks);
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -23,13 +38,13 @@ function toBase64(bytes: Uint8Array): string {
 
 /** Render `ticks` ticks, keep every `every`-th frame; return a GIF and a contact sheet PNG (both base64). */
 async function capture(
-  style: RopeStyle,
+  name: SceneName,
   seed: number,
   ticks: number,
   every: number,
 ): Promise<{ gif: string; sheet: string; frames: number }> {
   await initPhysics();
-  const scene = m0RopeScene(style);
+  const scene = sceneByName(name);
   const run = new Run(scene, seed);
   const canvas = document.createElement('canvas');
   canvas.width = VIEW.width;
@@ -57,7 +72,7 @@ async function capture(
     drawRun(ctx, scene, run, VIEW);
     ctx.fillStyle = '#333';
     ctx.font = '14px monospace';
-    ctx.fillText(`${style}  tick ${t}`, 8, 18);
+    ctx.fillText(`${name}  tick ${t}`, 8, 18);
     if (wantFrame) {
       const { data } = ctx.getImageData(0, 0, VIEW.width, VIEW.height);
       const palette = quantize(data, 64);

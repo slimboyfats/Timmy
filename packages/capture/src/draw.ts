@@ -21,30 +21,42 @@ export function drawRun(ctx: CanvasRenderingContext2D, scene: SceneSpec, run: Ru
     ctx.save();
     ctx.translate(view.originX + s.x * view.scale, view.originY - s.y * view.scale);
     ctx.rotate(-s.angle);
-    const shape = spec.shape;
-    if (shape.type === 'ball') {
-      ctx.fillStyle = spec.kind === 'fixed' ? FIXED : BALL;
-      ctx.beginPath();
-      ctx.arc(0, 0, shape.radius * view.scale, 0, Math.PI * 2);
-      ctx.fill();
-      if (spec.kind !== 'fixed') {
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+    for (const c of spec.colliders) {
+      const shape = c.shape;
+      ctx.save();
+      ctx.translate((c.offset?.x ?? 0) * view.scale, -(c.offset?.y ?? 0) * view.scale);
+      ctx.rotate(-(c.angle ?? 0));
+      if (shape.type === 'polygon') {
+        ctx.fillStyle = spec.kind === 'fixed' ? FIXED : BOX;
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(shape.radius * view.scale, 0);
-        ctx.stroke();
+        shape.points.forEach((p, k) => (k ? ctx.lineTo(p.x * view.scale, -p.y * view.scale) : ctx.moveTo(p.x * view.scale, -p.y * view.scale)));
+        ctx.closePath();
+        ctx.fill();
+      } else if (shape.type === 'ball') {
+        ctx.fillStyle = spec.kind === 'fixed' ? FIXED : BALL;
+        ctx.beginPath();
+        ctx.arc(0, 0, shape.radius * view.scale, 0, Math.PI * 2);
+        ctx.fill();
+        if (spec.kind !== 'fixed') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(shape.radius * view.scale, 0);
+          ctx.stroke();
+        }
+      } else {
+        const w = shape.halfWidth * view.scale;
+        const h = shape.halfHeight * view.scale;
+        ctx.fillStyle = spec.kind === 'fixed' ? FIXED : shape.halfHeight < 0.1 ? LINK : BOX;
+        ctx.fillRect(-w, -h, w * 2, h * 2);
+        if (spec.kind !== 'fixed' && shape.halfHeight >= 0.1) {
+          ctx.strokeStyle = '#2d4f78';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-w + 1, -h + 1, w * 2 - 2, h * 2 - 2);
+        }
       }
-    } else {
-      const w = shape.halfWidth * view.scale;
-      const h = shape.halfHeight * view.scale;
-      ctx.fillStyle = spec.kind === 'fixed' ? FIXED : shape.halfHeight < 0.1 ? LINK : BOX;
-      ctx.fillRect(-w, -h, w * 2, h * 2);
-      if (spec.kind !== 'fixed' && shape.halfHeight >= 0.1) {
-        ctx.strokeStyle = '#2d4f78';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-w + 1, -h + 1, w * 2 - 2, h * 2 - 2);
-      }
+      ctx.restore();
     }
     ctx.restore();
   }
