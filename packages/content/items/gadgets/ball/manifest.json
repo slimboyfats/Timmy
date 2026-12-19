@@ -1,0 +1,11 @@
+{
+  "id": "gadget.ball",
+  "schemaVersion": 1,
+  "meta": { "name": "BOLL", "words": ["boll"] },
+  "body": "dynamic",
+  "colliders": [{ "shape": { "type": "ball", "radius": 0.3 } }],
+  "material": { "use": "material.rubber" },
+  "tags": ["#round"],
+  "behaviours": [],
+  "look": { "parts": [{ "part": "part.ball", "color": "red" }] }
+}

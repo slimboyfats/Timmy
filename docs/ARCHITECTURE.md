@@ -53,11 +53,14 @@ A behaviour module is `{ id, version, schema, create(params, api) }`. `api` is a
 
 ## Content (`@timmy/content`, schemas in `@timmy/shared`)
 
+- Items live in `packages/content/items/<kind>/<name>/manifest.json` (`gadgets`, `materials`); the folder name must match the id. Adding a folder registers the item: Vite and Vitest find it with `import.meta.glob`, plain Node scripts with `@timmy/content/disk`.
 - One folder per item; adding a folder registers it. Each folder has a manifest, a test and a rig scenario (created by the scaffold command).
 - Manifests carry `schemaVersion`; migrations upgrade old ones on load.
 - **Resolver** runs at startup: `extends` (inherit whole item) and `use` (reference a building block, override what differs) are flattened into plain manifests. Missing or cyclic references fail the load.
 - **Modifiers** (big, sticky, flipped) are applied by the resolver, not by behaviours.
-- **Ids lock.** A committed file lists every id ever issued. Tests fail if an id disappears or changes meaning.
+- **Ids lock.** `packages/content/ids.lock.json` lists every id ever issued. Tests fail if an id disappears, or if a new id is not in the lock yet (`UPDATE_IDS_LOCK=1 pnpm test` appends it).
+- **Layouts** (`@timmy/shared` `LayoutSchema`): a seed and a list of placements (gadget id, x, y, angle step, flipped) in a 16 × 10 m world. `buildScene` turns a layout into a kernel scene: ground and two walls first, then one body per placement in order. This is the only place gadget data meets the kernel.
+- **Materials** are items too (`material.wood`); a gadget writes `{ "use": "material.wood", "friction": 0.3 }` to take one and change what differs. A `springy` material bounces whatever lands on it at its own bounce.
 
 ## Rendering (`@timmy/client`)
 

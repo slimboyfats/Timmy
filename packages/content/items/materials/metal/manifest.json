@@ -1,0 +1,1 @@
+{ "id": "material.metal", "schemaVersion": 1, "material": { "bounce": 0.2, "friction": 0.3, "density": 6 } }

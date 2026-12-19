@@ -1,0 +1,17 @@
+{
+  "name": "@timmy/content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./disk": "./src/disk.ts"
+  },
+  "dependencies": {
+    "@timmy/shared": "workspace:*",
+    "@timmy/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

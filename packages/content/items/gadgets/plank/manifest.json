@@ -1,0 +1,11 @@
+{
+  "id": "gadget.plank",
+  "schemaVersion": 1,
+  "meta": { "name": "PLANKA", "words": ["planka"] },
+  "body": "fixed",
+  "colliders": [{ "shape": { "type": "box", "width": 2.4, "height": 0.2 } }],
+  "material": { "use": "material.wood" },
+  "tags": ["#wood"],
+  "behaviours": [],
+  "look": { "parts": [{ "part": "part.plate", "color": "wood" }] }
+}

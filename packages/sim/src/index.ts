@@ -1,3 +1,4 @@
+export { ANGLE_STEPS, angleOfStep } from './angles.ts';
 export { initPhysics, SOLVER_ITERATIONS, TICK_HZ } from './physics.ts';
 export { Run, hashSequence } from './run.ts';
 export { Prng } from './prng.ts';

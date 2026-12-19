@@ -1,0 +1,22 @@
+{
+  "id": "gadget.trampoline",
+  "schemaVersion": 1,
+  "meta": { "name": "STUDSMATTA", "words": ["studs", "matta"] },
+  "body": "fixed",
+  "colliders": [
+    { "shape": { "type": "box", "width": 1.8, "height": 0.12 }, "offset": { "x": 0, "y": 0.25 } },
+    { "shape": { "type": "box", "width": 0.16, "height": 0.6 }, "offset": { "x": -0.9, "y": 0 } },
+    { "shape": { "type": "box", "width": 0.16, "height": 0.6 }, "offset": { "x": 0.9, "y": 0 } }
+  ],
+  "material": { "bounce": 1.05, "friction": 0.5, "density": 1, "springy": true },
+  "tags": ["#rubber"],
+  "behaviours": [],
+  "look": {
+    "parts": [
+      { "part": "part.spring", "collider": 0, "color": "metal" },
+      { "part": "part.bed", "collider": 0, "color": "blue" },
+      { "part": "part.plate", "collider": 1, "color": "metal" },
+      { "part": "part.plate", "collider": 2, "color": "metal" }
+    ]
+  }
+}

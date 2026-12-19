@@ -5,7 +5,8 @@
   "type": "module",
   "dependencies": {
     "@timmy/sim": "workspace:*",
-    "gifenc": "1.0.3"
+    "gifenc": "1.0.3",
+    "@timmy/content": "workspace:*"
   },
   "devDependencies": {
     "playwright": "1.63.0",

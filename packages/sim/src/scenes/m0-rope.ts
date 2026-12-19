@@ -23,14 +23,14 @@ export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
   bodies.push({
     kind: 'fixed',
     position: { x: 0, y: -0.5 },
-    shape: { type: 'box', halfWidth: 20, halfHeight: 0.5 },
+    colliders: [{ shape: { type: 'box', halfWidth: 20, halfHeight: 0.5 } }],
     material: wood,
   });
   // 1: anchor
   bodies.push({
     kind: 'fixed',
     position: ANCHOR,
-    shape: { type: 'ball', radius: 0.1 },
+    colliders: [{ shape: { type: 'ball', radius: 0.1 } }],
     material: wood,
   });
 
@@ -43,7 +43,7 @@ export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
       bodies.push({
         kind: 'dynamic',
         position: { x: ANCHOR.x - SEG_HALF - i * SEG_HALF * 2, y: ANCHOR.y },
-        shape: { type: 'box', halfWidth: SEG_HALF, halfHeight: 0.05 },
+        colliders: [{ shape: { type: 'box', halfWidth: SEG_HALF, halfHeight: 0.05 } }],
         material: link,
       });
       const cur = bodies.length - 1;
@@ -59,7 +59,7 @@ export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
     bodies.push({
       kind: 'dynamic',
       position: { x: ANCHOR.x - ropeLength - 0.5, y: ANCHOR.y },
-      shape: { type: 'ball', radius: 0.5 },
+      colliders: [{ shape: { type: 'ball', radius: 0.5 } }],
       material: heavy,
     });
     ballIndex = bodies.length - 1;
@@ -74,7 +74,7 @@ export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
     bodies.push({
       kind: 'dynamic',
       position: { x: ANCHOR.x - ropeLength - 0.5, y: ANCHOR.y },
-      shape: { type: 'ball', radius: 0.5 },
+      colliders: [{ shape: { type: 'ball', radius: 0.5 } }],
       material: heavy,
     });
     ballIndex = bodies.length - 1;
@@ -94,7 +94,7 @@ export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
       bodies.push({
         kind: 'dynamic',
         position: { x: 3 + col * 0.82 + (row % 2) * 0.41, y: 0.4 + row * 0.8 },
-        shape: { type: 'box', halfWidth: 0.4, halfHeight: 0.4 },
+        colliders: [{ shape: { type: 'box', halfWidth: 0.4, halfHeight: 0.4 } }],
         material: wood,
       });
     }
