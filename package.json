@@ -8,12 +8,15 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p packages/capture",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/capture && tsc -p packages/client",
     "test": "vitest run",
     "determinism": "node packages/capture/scripts/check-determinism.ts",
     "capture:m0": "node packages/capture/scripts/capture-m0.ts",
     "setup:browsers": "bash scripts/setup-browsers.sh",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm determinism"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm determinism",
+    "capture:sandbox": "node packages/capture/scripts/capture-sandbox.ts",
+    "dev": "pnpm --filter @timmy/client dev",
+    "build": "pnpm --filter @timmy/client build"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -38,6 +38,8 @@ Timmy is a data-driven engine for chain-reaction contraption games. Mackapär (w
 - `UPDATE_IDS_LOCK=1 pnpm test`: add new ids to `packages/content/ids.lock.json` (it only grows).
 - `pnpm determinism [--allow-missing]`: compare per-tick hashes in Node, Chromium, WebKitGTK and Firefox.
 - `pnpm capture:m0`: write the M0 rope GIFs and contact sheets to `captures/m0/`.
+- `pnpm dev` / `pnpm build`: run or build the game (`packages/client`).
+- `pnpm capture:sandbox`: screenshots at iPad size, a drag-from-tray smoke check, and a GIF and contact sheet of the sample machine running, in `captures/m1/`.
 - `pnpm setup:browsers`: install WebKitGTK, Xvfb, Firefox (Ubuntu archive) and geckodriver; run once per container.
 
 ## Layout

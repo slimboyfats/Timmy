@@ -5,8 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const OUT = join(ROOT, 'dist', 'page');
+const CAPTURE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -14,13 +13,26 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm',
 };
 
-export async function startPageServer(): Promise<{ url: string; close: () => Promise<void> }> {
-  await build({ root: ROOT, logLevel: 'warn', build: { outDir: OUT, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 4096 } });
+const TYPES_EXTRA: Record<string, string> = { '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+
+/**
+ * Build a Vite app (the capture page by default, or another package root such
+ * as the client) and serve it on localhost.
+ */
+export async function startPageServer(
+  root: string = CAPTURE_ROOT,
+): Promise<{ url: string; close: () => Promise<void> }> {
+  const OUT = join(root, 'dist', 'page');
+  await build({
+    root,
+    logLevel: 'warn',
+    build: { outDir: OUT, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 4096 },
+  });
   const server: Server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url ?? '/', 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
     try {
       const body = await readFile(join(OUT, path));
-      res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
+      res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? TYPES_EXTRA[extname(path)] ?? 'application/octet-stream' });
       res.end(body);
     } catch {
       res.writeHead(404).end();
