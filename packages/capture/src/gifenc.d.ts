@@ -12,4 +12,6 @@ declare module 'gifenc' {
     finish(): void;
     bytes(): Uint8Array;
   };
+  const gifenc: { GIFEncoder: typeof GIFEncoder; applyPalette: typeof applyPalette; quantize: typeof quantize };
+  export default gifenc;
 }

@@ -1,0 +1,122 @@
+:root {
+  --ink: #2b2a40;
+  --go: #3fcf6b;
+  --go-dark: #1f8f43;
+  --stop: #f2554a;
+  --stop-dark: #a8302b;
+  --button: #ffffff;
+  --button-edge: #c9d6e6;
+  font-family: 'Nunito', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+button { font: inherit; color: inherit; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #9fd8f0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.loading { height: 100%; background: linear-gradient(#9fd8f0, #e9f7fb); }
+
+.sandbox { position: fixed; inset: 0; touch-action: none; }
+
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+
+/* Chunky, pressable round buttons with a soft bottom edge. */
+.round {
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--button);
+  color: var(--ink);
+  box-shadow: 0 6px 0 var(--button-edge), 0 10px 18px rgba(30, 50, 80, 0.18);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  cursor: pointer;
+  padding: 0;
+}
+.round:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--button-edge), 0 3px 8px rgba(30, 50, 80, 0.2); }
+.round:disabled { opacity: 0.35; cursor: default; }
+.round.small { width: 64px; height: 64px; }
+.round.big { width: 104px; height: 104px; }
+.round.go { background: radial-gradient(circle at 35% 30%, #8ff0a8, var(--go) 60%); color: #fff; box-shadow: 0 8px 0 var(--go-dark), 0 14px 24px rgba(30, 80, 40, 0.3); }
+.round.go:active { box-shadow: 0 2px 0 var(--go-dark); }
+.round.stop { background: radial-gradient(circle at 35% 30%, #ff9a8f, var(--stop) 60%); color: #fff; box-shadow: 0 8px 0 var(--stop-dark), 0 14px 24px rgba(90, 30, 30, 0.3); }
+.round.stop:active { box-shadow: 0 2px 0 var(--stop-dark); }
+.round.danger { color: var(--stop); }
+
+.round.go svg { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.12); } }
+
+.corner { position: absolute; top: max(14px, env(safe-area-inset-top)); display: flex; gap: 14px; }
+.corner-left { left: max(14px, env(safe-area-inset-left)); }
+.corner-right { right: max(14px, env(safe-area-inset-right)); }
+
+.toolbar {
+  position: absolute;
+  transform: translate(-50%, 0);
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 44px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(6px);
+  animation: pop 160ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+@keyframes pop { from { transform: translate(-50%, 8px) scale(0.85); opacity: 0; } }
+
+.tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: linear-gradient(#fffdf6, #f3e7cf);
+  border-top: 5px solid #e0c99b;
+  box-shadow: 0 -8px 20px rgba(80, 60, 20, 0.12);
+  overflow-x: auto;
+  transition: background 120ms;
+}
+.tray.is-drop { background: linear-gradient(#ffe1dc, #ffc9c0); }
+.sandbox.is-running .tray { filter: saturate(0.4); opacity: 0.7; }
+
+.tray-item {
+  flex: 0 0 auto;
+  width: 108px;
+  height: 108px;
+  border: none;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 5px 0 #e6d6b3, 0 8px 14px rgba(80, 60, 20, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 2px 0 6px;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 100ms ease;
+}
+.tray-item:active:not(:disabled) { transform: scale(1.08) rotate(-3deg); }
+.tray-item:disabled { cursor: default; }
+.tray-item .label { font-size: 13px; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }
+
+@media (max-height: 500px) {
+  .round.big { width: 80px; height: 80px; }
+  .round.small { width: 52px; height: 52px; }
+}

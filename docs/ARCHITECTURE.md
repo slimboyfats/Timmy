@@ -65,6 +65,9 @@ A behaviour module is `{ id, version, schema, create(params, api) }`. `api` is a
 ## Rendering (`@timmy/client`)
 
 - Canvas 2D. A gadget's look is assembled from code-drawn parts in the parts kit, as named in its manifest's `look`.
+- Parts kit (`packages/client/src/render/parts.ts`): `part.ball`, `part.plate`, `part.wedge`, `part.tile`, `part.bed`, `part.spring`. Each part draws over one collider (or all) in a palette colour (`wood`, `metal`, `rubber`, `red`, `blue`, `green`, `yellow`, `purple`). Every part shares the same finish: gradient fill, thick dark outline, highlight, flat offset shadow.
+- Sandbox (`packages/client/src/sandbox/`): the layout is the state. Go builds a `Run` from it; Stop throws the run away, so the layout is never changed by playing. Real time only decides how many fixed ticks to run per frame (at most 4). The layout and an undo stack live on the device (`localStorage`).
+- `?capture` in the URL turns off the real-time loop and exposes `window.__sandbox` (`go`, `stop`, `step`, `layout`, `select`) so headless capture can step the clock.
 - The renderer reads sim state; it never writes it. Rendering runs at display rate and interpolates between fixed ticks.
 - PixiJS only when effects need it.
 - Art direction (REQUIREMENTS §5): modern and polished, with rounded shapes, outlines, gradients, squash and stretch. The M0 capture drawing in `@timmy/capture` is a debug view only, not the game look.
