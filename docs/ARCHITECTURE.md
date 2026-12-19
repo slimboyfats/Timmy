@@ -96,4 +96,4 @@ Gadget generator, machine generator and puzzle checks run in Node against `@timm
 | Hash function | FNV-1a 32-bit over the raw bits of a Float64 buffer: tick, PRNG state, then each body's position, rotation and velocity in creation order (M0) |
 | Rapier build | `@dimforge/rapier2d-deterministic-compat`: the deterministic build with the WASM embedded, so the same import works in Node, Vite and every browser without a WASM loader |
 | Cross-browser check | Chromium through Playwright; WebKitGTK through WebKitWebDriver + MiniBrowser under Xvfb; Firefox (the Ubuntu 20.04 build from the Ubuntu archive) through geckodriver. Each compares all 600 per-tick hashes with Node |
-| Preview host for per-branch deploys | Open |
+| Preview host | GitHub Pages through the manual `Preview` workflow (`.github/workflows/preview.yml`): one preview site, built from whichever branch is chosen when the workflow is started by hand. Never built on push. |

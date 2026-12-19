@@ -40,6 +40,7 @@ Timmy is a data-driven engine for chain-reaction contraption games. Mackapär (w
 - `pnpm capture:m0`: write the M0 rope GIFs and contact sheets to `captures/m0/`.
 - `pnpm dev` / `pnpm build`: run or build the game (`packages/client`).
 - `pnpm capture:sandbox`: screenshots at iPad size, a drag-from-tray smoke check, and a GIF and contact sheet of the sample machine running, in `captures/m1/`.
+- Preview: the `Preview` GitHub Actions workflow builds the game and publishes it to GitHub Pages. It runs only when started by hand with a branch name; the owner decides when. Never trigger it, or make it run on push, unless the owner asks.
 - `pnpm setup:browsers`: install WebKitGTK, Xvfb, Firefox (Ubuntu archive) and geckodriver; run once per container.
 
 ## Layout
