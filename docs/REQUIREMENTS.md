@@ -98,11 +98,24 @@ The device only loads approved manifests and puzzles. It never runs a generator.
 
 pnpm monorepo, TypeScript, Vite, Vitest, Zod, React for UI. Packages: `sim`, `content`, `shared`, `client`, `capture`. Conventions follow the Mudders repo (content loader, ids lock, golden hashes, capture previews); no code dependency on it.
 
-## 10. Milestones
+## 10. Built in a Claude Code cloud environment
+
+The project is developed by Claude Code in cloud sessions, with the owner reviewing from a tablet or phone. Everything must work in a GPU-less, display-less container after `pnpm install`.
+
+- **Review is visual and asynchronous.** Every milestone ends with captures (GIF, contact sheet) committed or attached to the pull request, since the owner cannot run the build in the session.
+- **One command proves the repo:** `pnpm verify` runs lint, types, tests, golden hashes and the cross-browser determinism check.
+- **Browsers:** pin Playwright to the version preinstalled in cloud sessions. Its Firefox and WebKit downloads are blocked there, so a `setup:browsers` script installs headless Firefox and WebKitGTK from the Ubuntu archive, as Mudders does. Canvas 2D needs no GPU; if PixiJS arrives, shaders must run on SwiftShader.
+- **Real-device checks:** Safari on iPad is a different WebKit build from WebKitGTK and cannot be verified in the cloud. Mark such tasks `needs-device`, give a preview URL and list what to check by hand. Touch feel, audio on the tablet and the M5 child test are always `needs-device`.
+- **Preview deploys:** a static host with per-branch previews, so every pull request has a URL to open on the tablet.
+- **Network and secrets:** the environment needs the npm registry allowed for `pnpm install`. Speech generation needs an ElevenLabs API key as an environment secret and its API host allowed; without them the build must skip speech generation and use the cached clips, never fail.
+- **First session:** read this file, write `CLAUDE.md` and `docs/ARCHITECTURE.md` from it, then start M0. M0 proves determinism and the capture loop before any game code.
+- **Working rules for `CLAUDE.md`:** small pull requests per milestone step, no new dependency without a stated reason, behaviour changes bump a version and update golden hashes on purpose (`UPDATE_GOLDEN=1`), never by default.
+
+## 11. Milestones
 
 | | Deliverable | Check |
 |---|---|---|
-| M0 | Determinism | One Rapier scene with a rope from joints gives the same hash in Node, Chrome and Safari |
+| M0 | Determinism and capture | One Rapier scene with a rope from joints gives the same hash in Node, Chromium, Firefox and WebKitGTK in the cloud, and on iPad Safari (`needs-device`); a GIF of it is captured headless |
 | M1 | Kernel, manifest loader, five mechanical gadgets, bare Sandbox | Children can build and run a machine on a tablet |
 | M2 | Signal and State channels, full first pack, parts kit, rig, capture | Every gadget has a golden hash and a GIF |
 | M3 | Gadget generator and review loop | Ten approved generated gadgets saved as manifests |
@@ -110,7 +123,7 @@ pnpm monorepo, TypeScript, Vite, Vitest, Zod, React for UI. Packages: `sim`, `co
 | M5 | Puzzle mode, level map, hints, Swedish text, speech, mascot | A six-year-old completes the first five puzzles unaided |
 | M6 | Creature pack | Deterministic creature behaviours pass the rig |
 
-## 11. Open
+## 12. Open
 
 - Game title for a public release (Mackapär is the working title).
 - Whether Rapier's rope joint is good enough or ropes are chains of bodies; decided in M0.
