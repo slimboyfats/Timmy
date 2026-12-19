@@ -120,3 +120,39 @@ html, body, #root {
   .round.big { width: 80px; height: 80px; }
   .round.small { width: 52px; height: 52px; }
 }
+
+.crash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: linear-gradient(#ffe7d6, #fff6ee);
+}
+.crash-face { font-size: 72px; }
+.crash-title { font-size: 28px; letter-spacing: 0.04em; }
+.crash-details {
+  max-width: 90vw;
+  max-height: 40vh;
+  overflow: auto;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  color: #6b3f1c;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.crash-retry {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: none;
+  font-size: 36px;
+  background: #fff;
+  box-shadow: 0 6px 0 #e6c9b0;
+}

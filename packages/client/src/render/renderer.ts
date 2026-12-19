@@ -6,7 +6,7 @@
 import type { Gadget } from '@timmy/shared';
 import { WORLD } from '@timmy/shared';
 import type { BodySpec, ShapeSpec } from '@timmy/sim';
-import { drawPart, roundedPolygon } from './parts.ts';
+import { drawPart, roundRect, roundedPolygon } from './parts.ts';
 import { SCENE } from './palette.ts';
 import { toScreen, type View } from './view.ts';
 
@@ -24,11 +24,12 @@ export type DrawItem = {
 };
 
 function shapePath(ctx: CanvasRenderingContext2D, shape: ShapeSpec, s: number) {
-  ctx.beginPath();
-  if (shape.type === 'ball') ctx.arc(0, 0, shape.radius * s, 0, Math.PI * 2);
-  else if (shape.type === 'box') {
+  if (shape.type === 'ball') {
+    ctx.beginPath();
+    ctx.arc(0, 0, shape.radius * s, 0, Math.PI * 2);
+  } else if (shape.type === 'box') {
     const w = shape.halfWidth * 2 * s, h = shape.halfHeight * 2 * s;
-    ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.45);
+    roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(w, h) * 0.45);
   } else {
     roundedPolygon(ctx, shape.points.map((p) => ({ x: p.x * s, y: -p.y * s })), s * 0.12);
   }
