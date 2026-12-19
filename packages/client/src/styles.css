@@ -81,7 +81,7 @@ html, body, #root {
   right: 0;
   bottom: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 12px;
   padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
@@ -91,6 +91,8 @@ html, body, #root {
   overflow-x: auto;
   transition: background 120ms;
 }
+.tray > :first-child { margin-left: auto; }
+.tray > :last-child { margin-right: auto; }
 .tray.is-drop { background: linear-gradient(#ffe1dc, #ffc9c0); }
 .sandbox.is-running .tray { filter: saturate(0.4); opacity: 0.7; }
 
@@ -117,9 +119,29 @@ html, body, #root {
 .tray-item .label { font-size: 13px; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }
 
 @media (max-height: 500px) {
-  .round.big { width: 80px; height: 80px; }
-  .round.small { width: 52px; height: 52px; }
+  .round.big { width: 76px; height: 76px; }
+  .round.small { width: 50px; height: 50px; }
+  .tray { gap: 8px; padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); border-top-width: 4px; }
+  .tray-item { width: 76px; height: 76px; border-radius: 20px; }
+  .tray-item .label { font-size: 10px; }
 }
+
+/* The Sandbox is landscape: in portrait, ask to turn the device. */
+.rotate-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(#9fd8f0, #e9f7fb);
+  color: var(--ink);
+}
+.rotate-hint svg { animation: tilt 2s ease-in-out infinite; }
+@keyframes tilt { 50% { transform: rotate(-90deg); } }
+.rotate-title { font-size: 30px; letter-spacing: 0.05em; }
 
 .crash {
   position: fixed;
