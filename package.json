@@ -8,9 +8,12 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc",
+    "typecheck": "tsc -p tsconfig.json && tsc -p packages/capture",
     "test": "vitest run",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test"
+    "determinism": "node packages/capture/scripts/check-determinism.ts",
+    "capture:m0": "node packages/capture/scripts/capture-m0.ts",
+    "setup:browsers": "bash scripts/setup-browsers.sh",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm determinism"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

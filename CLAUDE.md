@@ -31,6 +31,14 @@ Timmy is a data-driven engine for chain-reaction contraption games. Mackapär (w
 - Playwright is pinned to the version preinstalled in the container; use its Chromium. Firefox and WebKitGTK come from the Ubuntu archive via `pnpm setup:browsers`.
 - Speech generation needs an ElevenLabs key as an environment secret. Without it, the build uses cached clips and never fails.
 
+## Commands
+
+- `pnpm verify`: lint, types, tests, golden hashes, cross-browser determinism.
+- `UPDATE_GOLDEN=1 pnpm test`: rewrite golden hashes after a deliberate behaviour change.
+- `pnpm determinism [--allow-missing]`: compare per-tick hashes in Node, Chromium, WebKitGTK and Firefox.
+- `pnpm capture:m0`: write the M0 rope GIFs and contact sheets to `captures/m0/`.
+- `pnpm setup:browsers`: install WebKitGTK, Xvfb, Firefox (Ubuntu archive) and geckodriver; run once per container.
+
 ## Layout
 
 pnpm monorepo, TypeScript, Vite, Vitest, Zod, React. Packages under `packages/`: `sim`, `shared`, `content`, `client`, `capture`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what each owns and how they depend on each other.

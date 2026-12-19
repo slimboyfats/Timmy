@@ -84,6 +84,9 @@ Gadget generator, machine generator and puzzle checks run in Node against `@timm
 
 | Decision | Status |
 |---|---|
-| Ropes: Rapier rope joint vs. chain of bodies | Open, settled in M0 |
-| Hash function | FNV-1a 32-bit over a fixed-layout buffer (M0) |
+| Ropes: Rapier rope joint vs. chain of bodies | **Chain of bodies** joined by revolute joints (M0). A rope joint is only a maximum distance: it has no shape, cannot drape or wrap, and draws as a straight line. The chain bends, collides along its length and looks like a rope. See `captures/m0/`. |
+| Solver iterations | 16 per tick (M0). Rapier's default of 4 let the chain stretch 64 cm under a heavy ball; 16 keeps it under 4 cm, which a test checks. |
+| Hash function | FNV-1a 32-bit over the raw bits of a Float64 buffer: tick, PRNG state, then each body's position, rotation and velocity in creation order (M0) |
+| Rapier build | `@dimforge/rapier2d-deterministic-compat`: the deterministic build with the WASM embedded, so the same import works in Node, Vite and every browser without a WASM loader |
+| Cross-browser check | Chromium through Playwright; WebKitGTK through WebKitWebDriver + MiniBrowser under Xvfb; Firefox (the Ubuntu 20.04 build from the Ubuntu archive) through geckodriver. Each compares all 600 per-tick hashes with Node |
 | Preview host for per-branch deploys | Open |

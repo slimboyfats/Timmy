@@ -8,6 +8,13 @@ import type { BodySpec, BodyState, JointSpec, SceneSpec, ShapeSpec } from './typ
 /** Fixed tick: 60 ticks per simulated second. */
 export const TICK_HZ = 60;
 
+/**
+ * Solver iterations per tick. Rapier's default (4) lets a chain of light links
+ * holding a heavy ball stretch by more than half a metre; 16 keeps the M0 rope
+ * within 4 cm. Changing this changes every golden hash.
+ */
+export const SOLVER_ITERATIONS = 16;
+
 let ready: Promise<void> | undefined;
 
 /** Load the physics engine. Call once before creating a run. */
@@ -32,6 +39,7 @@ export class PhysicsWorld {
   constructor(scene: SceneSpec) {
     this.#world = new RAPIER.World(scene.gravity);
     this.#world.timestep = 1 / TICK_HZ;
+    this.#world.numSolverIterations = SOLVER_ITERATIONS;
     // Bodies, then joints, each in array order: creation order is part of determinism.
     for (let i = 0; i < scene.bodies.length; i++) this.#addBody(scene.bodies[i]!);
     for (let i = 0; i < scene.joints.length; i++) this.#addJoint(scene.joints[i]!);

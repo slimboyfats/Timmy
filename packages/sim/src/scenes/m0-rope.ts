@@ -12,8 +12,8 @@ const SEG_HALF = 0.25; // half length of one chain link, metres
 const ANCHOR = { x: 0, y: 8 };
 
 const wood = { density: 1, friction: 0.6, restitution: 0.1 };
-const link = { density: 0.5, friction: 0.3, restitution: 0 };
-const heavy = { density: 8, friction: 0.4, restitution: 0.2 };
+const link = { density: 1, friction: 0.3, restitution: 0 };
+const heavy = { density: 3, friction: 0.4, restitution: 0.2 };
 
 export function m0RopeScene(style: RopeStyle = 'chain'): SceneSpec {
   const bodies: BodySpec[] = [];

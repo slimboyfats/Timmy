@@ -1,4 +1,4 @@
-export { initPhysics, TICK_HZ } from './physics.ts';
+export { initPhysics, SOLVER_ITERATIONS, TICK_HZ } from './physics.ts';
 export { Run, hashSequence } from './run.ts';
 export { Prng } from './prng.ts';
 export { hashFloat64, hashToHex } from './hash.ts';
