@@ -64,6 +64,7 @@ A behaviour module is `{ id, version, schema, create(params, api) }`. `api` is a
 - Canvas 2D. A gadget's look is assembled from code-drawn parts in the parts kit, as named in its manifest's `look`.
 - The renderer reads sim state; it never writes it. Rendering runs at display rate and interpolates between fixed ticks.
 - PixiJS only when effects need it.
+- Art direction (REQUIREMENTS §5): modern and polished, with rounded shapes, outlines, gradients, squash and stretch. The M0 capture drawing in `@timmy/capture` is a debug view only, not the game look.
 
 ## Test rig and capture (`@timmy/capture`)
 
