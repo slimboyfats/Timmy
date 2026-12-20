@@ -26,7 +26,16 @@ function App() {
     );
   }, []);
   if (crash) return <CrashScreen error={crash} />;
-  if (!ready) return <div className="loading" />;
+  if (!ready)
+    return (
+      <div className="loading">
+        <div className="loading-balls">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    );
   return <Sandbox content={bundledContent()} captureMode={captureMode} />;
 }
 

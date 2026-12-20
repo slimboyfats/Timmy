@@ -1,14 +1,17 @@
 /**
- * Draws the Sandbox: a backdrop rendered once per size, then every gadget
- * from its manifest's look, posed from the layout or from a running sim.
- * The renderer only reads state; it never writes to the sim.
+ * Draws gadgets from their manifest's look, posed from the layout or from a
+ * running sim, with a soft drop shadow, selection glow and the display-only
+ * deformation from the effects layer. The renderer only reads state; it
+ * never writes to the sim.
  */
 import type { Gadget } from '@timmy/shared';
-import { WORLD } from '@timmy/shared';
 import type { BodySpec, ShapeSpec } from '@timmy/sim';
+import type { Deform } from './fx.ts';
 import { drawPart, roundRect, roundedPolygon } from './parts.ts';
 import { SCENE } from './palette.ts';
 import { toScreen, type View } from './view.ts';
+
+export { drawBackdrop } from './backdrop.ts';
 
 export type Pose = { x: number; y: number; angle: number };
 
@@ -21,6 +24,8 @@ export type DrawItem = {
   ghost?: boolean;
   /** Placement can't go here (outside the world): drawn faded red. */
   invalid?: boolean;
+  /** Squash, stretch and wobble from the effects layer. */
+  deform?: Deform;
 };
 
 function shapePath(ctx: CanvasRenderingContext2D, shape: ShapeSpec, s: number) {
@@ -29,9 +34,9 @@ function shapePath(ctx: CanvasRenderingContext2D, shape: ShapeSpec, s: number) {
     ctx.arc(0, 0, shape.radius * s, 0, Math.PI * 2);
   } else if (shape.type === 'box') {
     const w = shape.halfWidth * 2 * s, h = shape.halfHeight * 2 * s;
-    roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(w, h) * 0.45);
+    roundRect(ctx, -w / 2, -h / 2, w, h, Math.min(w, h) * 0.42);
   } else {
-    roundedPolygon(ctx, shape.points.map((p) => ({ x: p.x * s, y: -p.y * s })), s * 0.12);
+    roundedPolygon(ctx, shape.points.map((p) => ({ x: p.x * s, y: -p.y * s })), s * 0.14);
   }
 }
 
@@ -40,128 +45,177 @@ function eachCollider(
   body: BodySpec,
   s: number,
   only: number | undefined,
-  fn: (shape: ShapeSpec) => void,
+  fn: (shape: ShapeSpec, angle: number) => void,
 ) {
   body.colliders.forEach((c, i) => {
     if (only !== undefined && only !== i) return;
     ctx.save();
     if (c.offset) ctx.translate(c.offset.x * s, -c.offset.y * s);
     if (c.angle) ctx.rotate(-c.angle);
-    fn(c.shape);
+    fn(c.shape, c.angle ?? 0);
     ctx.restore();
   });
 }
 
-export function drawGadget(ctx: CanvasRenderingContext2D, view: View, item: DrawItem, time: number) {
-  const s = view.scale;
-  const p = toScreen(view, item.pose.x, item.pose.y);
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(-item.pose.angle);
-  if (item.ghost) ctx.globalAlpha = 0.75;
+/** Scale by (along, across) an axis given as a screen angle. */
+function axisScale(ctx: CanvasRenderingContext2D, axis: number, along: number, across: number) {
+  ctx.rotate(axis);
+  ctx.scale(along, across);
+  ctx.rotate(-axis);
+}
 
-  // Flat offset shadow: cheap, crisp, and reads well on a tablet.
-  ctx.save();
-  ctx.rotate(item.pose.angle);
-  ctx.translate(s * 0.07, s * 0.1);
-  ctx.rotate(-item.pose.angle);
+/** Rough radius of a body around its origin, in metres. */
+export function bodyRadius(body: BodySpec): number {
+  let r = 0;
+  for (const c of body.colliders) {
+    const o = c.offset ? Math.hypot(c.offset.x, c.offset.y) : 0;
+    const sh = c.shape;
+    const e = sh.type === 'ball' ? sh.radius : sh.type === 'box' ? Math.hypot(sh.halfWidth, sh.halfHeight) : Math.max(...sh.points.map((q) => Math.hypot(q.x, q.y)));
+    r = Math.max(r, o + e);
+  }
+  return r;
+}
+
+const isRound = (body: BodySpec) => body.colliders.length === 1 && body.colliders[0]!.shape.type === 'ball';
+
+/** The blurred silhouette, drawn in the body's frame (already rotated). */
+function silhouette(ctx: CanvasRenderingContext2D, body: BodySpec, s: number, dpr: number) {
   ctx.fillStyle = SCENE.shadow;
-  eachCollider(ctx, item.body, s, undefined, (shape) => {
+  ctx.shadowColor = SCENE.shadow;
+  ctx.shadowBlur = s * 0.12 * dpr;
+  eachCollider(ctx, body, s, undefined, (shape) => {
     shapePath(ctx, shape, s);
     ctx.fill();
   });
-  ctx.restore();
+  ctx.shadowBlur = 0;
+}
 
-  if (item.selected) {
+/** Selection glow, parts and the invalid tint, drawn in the body's frame (already rotated). */
+function paint(ctx: CanvasRenderingContext2D, item: DrawItem, s: number, dpr: number, time: number, angle: number, squash: number) {
+  if (item.selected || item.ghost) {
     ctx.save();
-    ctx.strokeStyle = SCENE.select;
-    ctx.lineWidth = Math.max(6, s * 0.22);
+    const pulse = 0.5 + 0.5 * Math.sin(time * 5);
     ctx.lineJoin = 'round';
-    ctx.globalAlpha = 0.8 + 0.2 * Math.sin(time * 5);
+    ctx.strokeStyle = item.invalid ? 'rgba(255, 90, 80, 0.9)' : SCENE.selectGlow;
+    ctx.shadowColor = item.invalid ? 'rgba(255, 60, 60, 0.9)' : SCENE.selectGlow;
+    ctx.shadowBlur = s * (0.25 + 0.1 * pulse) * dpr;
+    ctx.lineWidth = s * (item.selected ? 0.26 + 0.05 * pulse : 0.2);
+    eachCollider(ctx, item.body, s, undefined, (shape) => {
+      shapePath(ctx, shape, s);
+      ctx.stroke();
+    });
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = SCENE.select;
+    ctx.lineWidth = s * 0.12;
     eachCollider(ctx, item.body, s, undefined, (shape) => {
       shapePath(ctx, shape, s);
       ctx.stroke();
     });
     ctx.restore();
   }
-
   for (const part of item.gadget.look.parts) {
-    eachCollider(ctx, item.body, s, part.collider, (shape) =>
-      drawPart(part.part, { ctx, shape, s, color: part.color, time, squash: 0 }),
+    eachCollider(ctx, item.body, s, part.collider, (shape, local) =>
+      drawPart(part.part, { ctx, shape, s, color: part.color, time, squash, angle: angle + local }),
     );
   }
-
   if (item.invalid) {
-    ctx.fillStyle = 'rgba(255, 80, 80, 0.35)';
+    ctx.fillStyle = 'rgba(255, 70, 70, 0.4)';
     eachCollider(ctx, item.body, s, undefined, (shape) => {
       shapePath(ctx, shape, s);
       ctx.fill();
     });
   }
+}
+
+type Sprite = { body: HTMLCanvasElement | null; shadow: HTMLCanvasElement; half: number; key: string };
+
+/**
+ * Gadgets at rest are drawn once into sprites (the body and its soft shadow)
+ * and stamped every frame; only what squashes, glows or spins its shading is
+ * painted live. Keyed by the body spec, which the Sandbox keeps per layout.
+ */
+export class SpriteCache {
+  private map = new WeakMap<BodySpec, Sprite>();
+
+  get(item: DrawItem, view: View): Sprite {
+    const key = `${view.scale.toFixed(3)}|${view.dpr}`;
+    const hit = this.map.get(item.body);
+    if (hit && hit.key === key) return hit;
+    const s = view.scale, dpr = view.dpr;
+    const half = bodyRadius(item.body) * s + s * 0.35;
+    const make = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = Math.ceil(half * 2 * dpr);
+      const ctx = c.getContext('2d')!;
+      ctx.setTransform(dpr, 0, 0, dpr, half * dpr, half * dpr);
+      return { c, ctx };
+    };
+    const sh = make();
+    silhouette(sh.ctx, item.body, s, dpr);
+    let body: HTMLCanvasElement | null = null;
+    if (!isRound(item.body)) {
+      const b = make();
+      paint(b.ctx, { gadget: item.gadget, body: item.body, pose: item.pose }, s, dpr, 0, 0, 0);
+      body = b.c;
+    }
+    const sprite = { body, shadow: sh.c, half, key };
+    this.map.set(item.body, sprite);
+    return sprite;
+  }
+}
+
+export function drawGadget(ctx: CanvasRenderingContext2D, view: View, item: DrawItem, time: number, cache?: SpriteCache) {
+  const s = view.scale;
+  const p = toScreen(view, item.pose.x, item.pose.y);
+  const dynamic = item.gadget.body !== 'fixed';
+  const round = isRound(item.body);
+  const d = item.deform;
+  const bedSquash = d && !dynamic ? Math.max(0, Math.min(1, -d.squash * 1.6)) : 0;
+  const still = !d || (Math.abs(d.squash) < 0.004 && (!round || d.stretch <= 0));
+  const sprite = cache && !item.ghost ? cache.get(item, view) : undefined;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (d && !still) {
+    if (round && d.stretch > 0) axisScale(ctx, d.stretchAxis, 1 + d.stretch, 1 - d.stretch * 0.6);
+    const k = round ? 0.36 : dynamic ? 0.15 : 0.22;
+    axisScale(ctx, d.axis, 1 + d.squash * k, 1 - d.squash * k * 0.7);
+  }
+  if (item.ghost) ctx.globalAlpha = 0.85;
+
+  // Soft drop shadow, offset down-right in screen space.
+  ctx.save();
+  ctx.translate(s * 0.08, s * 0.13);
+  ctx.rotate(-item.pose.angle);
+  if (sprite) ctx.drawImage(sprite.shadow, -sprite.half, -sprite.half, sprite.half * 2, sprite.half * 2);
+  else silhouette(ctx, item.body, s, view.dpr);
+  ctx.restore();
+
+  ctx.rotate(-item.pose.angle);
+  if (sprite?.body && still && !item.selected && !item.invalid) {
+    ctx.drawImage(sprite.body, -sprite.half, -sprite.half, sprite.half * 2, sprite.half * 2);
+  } else {
+    paint(ctx, item, s, view.dpr, time, item.pose.angle, bedSquash);
+  }
   ctx.restore();
 }
 
-/** The backdrop: sky, hills, clouds and the grassy ground. Drawn once per size. */
-export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, view: View) {
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, SCENE.skyTop);
-  sky.addColorStop(1, SCENE.skyBottom);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-
-  const ground = view.originY;
-  const hills = (color: string, amp: number, base: number, freq: number, phase: number) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 8) {
-      ctx.lineTo(x, ground - base - amp * (0.5 + 0.5 * Math.sin(x * freq + phase)));
-    }
-    ctx.lineTo(w, h);
-    ctx.fill();
-  };
-  hills(SCENE.hillFar, view.scale * 1.6, view.scale * 1.8, 0.004, 1);
-  hills(SCENE.hill, view.scale * 1.0, view.scale * 0.6, 0.007, 3);
-
-  // Soft clouds
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  const cloud = (cx: number, cy: number, r: number) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.9, cy + r * 0.15, r * 0.75, 0, Math.PI * 2);
-    ctx.arc(cx - r * 0.9, cy + r * 0.2, r * 0.65, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.2, cy - r * 0.45, r * 0.7, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  const top = toScreen(view, 0, WORLD.height);
-  cloud(w * 0.18, top.y + view.scale * 1.0, view.scale * 0.55);
-  cloud(w * 0.62, top.y + view.scale * 0.6, view.scale * 0.7);
-  cloud(w * 0.88, top.y + view.scale * 2.0, view.scale * 0.45);
-
-  // Ground: soil with a grass lip
-  ctx.fillStyle = SCENE.soil;
-  ctx.fillRect(0, ground, w, h - ground);
-  ctx.fillStyle = SCENE.soilDark;
-  for (let i = 0; i < w; i += view.scale * 0.9) {
-    ctx.beginPath();
-    ctx.arc(i + view.scale * 0.3, ground + view.scale * 0.55, view.scale * 0.07, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const grassH = view.scale * 0.22;
-  ctx.fillStyle = SCENE.ground;
+/** A soft contact shadow on the ground under a moving body, fading with height. */
+export function drawGroundShadow(ctx: CanvasRenderingContext2D, view: View, x: number, y: number, radius: number) {
+  const h = Math.max(0, y - radius);
+  const f = Math.max(0, 1 - h / 6);
+  if (f <= 0) return;
+  const p = toScreen(view, x, 0);
+  const rx = radius * view.scale * (1.1 + h * 0.15);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.scale(1, 0.28);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(30, 50, 30, ${0.35 * f})`);
+  g.addColorStop(1, 'rgba(30, 50, 30, 0)');
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(0, ground + grassH);
-  for (let x = 0; x <= w + 12; x += 12) {
-    ctx.quadraticCurveTo(x + 6, ground + grassH * 1.7, x + 12, ground + grassH);
-  }
-  ctx.lineTo(w, ground - 2);
-  ctx.lineTo(0, ground - 2);
-  ctx.closePath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = SCENE.groundDark;
-  ctx.lineWidth = Math.max(2, view.scale * 0.06);
-  ctx.beginPath();
-  ctx.moveTo(0, ground);
-  ctx.lineTo(w, ground);
-  ctx.stroke();
+  ctx.restore();
 }
