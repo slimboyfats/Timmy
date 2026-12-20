@@ -64,7 +64,7 @@ Pack two: creatures with simple goals (a mouse that flees a cat). Pack three: fl
 - **Art direction: modern, polished mobile puzzle look** (the owner's reference is the Cut the Rope style). That means soft rounded shapes, thick clean outlines, gentle gradients and shading, bright saturated colours on a calm backdrop, squash and stretch, and lively idle motion. Physics objects should feel tactile: ropes that look like rope, wobbly springs, shiny metal. This is a quality bar, not a template: no characters, art or layouts copied from that game; Timmy and the gadgets are our own designs.
 
 - A parts kit: a small library of drawn parts (plate, wheel, spring, nozzle, bulb, plug, funnel). The manifest assembles a gadget from parts.
-- Code-drawn vector parts first, so better art is later a content change.
+- Code-drawn vector parts first, so better art is later a content change. Painted art now lives in `packages/client/src/art/` (see docs/ART.md); the code-drawn parts remain the fallback.
 - Canvas 2D first. Move to PixiJS only when effects need it.
 
 ## 6. Test rig and review (`@timmy/capture`)

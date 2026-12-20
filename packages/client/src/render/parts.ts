@@ -12,6 +12,7 @@
  */
 import type { ShapeSpec } from '@timmy/sim';
 import { swatch, type Swatch } from './palette.ts';
+import { FRAMES, getArt } from './art.ts';
 
 export type PartContext = {
   ctx: CanvasRenderingContext2D;
@@ -120,6 +121,106 @@ function stud(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, sw
 }
 
 const METAL = () => swatch('metal');
+
+// ---- painted parts ------------------------------------------------------------------
+
+/**
+ * Painted versions of the parts, drawn from the art when it has loaded.
+ * Each returns false when it has no art for this case, and the code-drawn
+ * part draws instead.
+ */
+const painted: Record<string, (p: PartContext) => boolean> = {
+  'part.ball': ({ ctx, shape, s, color }) => {
+    const img = getArt()?.balls[color];
+    if (!img || shape.type !== 'ball') return false;
+    const r = shape.radius * s;
+    ctx.drawImage(img, -r, -r, r * 2, r * 2);
+    return true;
+  },
+  'part.plate': ({ ctx, shape, s, color }) => {
+    const art = getArt();
+    if (!art) return false;
+    const { w, h } = boxSize(shape, s);
+    if (color === 'wood') {
+      // Three-slice: the nailed end caps keep their shape, the middle stretches.
+      const long = w >= h;
+      const L = long ? w : h, T = long ? h : w;
+      const img = art.plank;
+      const k = T / img.height;
+      const cap = Math.min(FRAMES.plankCap * k, L / 2);
+      const src = Math.round(FRAMES.plankCap * (cap / (FRAMES.plankCap * k)));
+      ctx.save();
+      if (!long) ctx.rotate(Math.PI / 2);
+      const pad = T * 0.06;
+      const y = -T / 2 - pad, hh = T + pad * 2;
+      ctx.drawImage(img, 0, 0, src, img.height, -L / 2 - pad, y, cap + pad, hh);
+      ctx.drawImage(img, src, 0, img.width - src * 2, img.height, -L / 2 + cap, y, L - cap * 2, hh);
+      ctx.drawImage(img, img.width - src, 0, src, img.height, L / 2 - cap, y, cap + pad, hh);
+      ctx.restore();
+      return true;
+    }
+    if (color === 'metal' && h > w * 2) {
+      // A trampoline leg with its foot.
+      const f = FRAMES.trampolineLeg, m = FRAMES.trampolineMetres;
+      const dw = f.w * m.x * s, top = h / 2 - f.h * m.y * s;
+      ctx.drawImage(art.trampoline, f.x, f.y, f.w, f.h, -dw / 2, top, dw, h / 2 - top);
+      return true;
+    }
+    return false;
+  },
+  'part.wedge': ({ ctx, shape, s, color }) => {
+    const art = getArt();
+    if (!art || color !== 'wood' || shape.type !== 'polygon') return false;
+    const pts = shape.points.map((q) => ({ x: q.x * s, y: -q.y * s }));
+    const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    // The art has its tall side on the left; mirror when the shape's is on the right.
+    const top = pts.reduce((a, b) => (b.y < a.y ? b : a));
+    const mirror = top.x > (x0 + x1) / 2;
+    const pad = s * 0.05;
+    ctx.save();
+    if (mirror) ctx.scale(-1, 1);
+    const l = mirror ? -x1 : x0;
+    ctx.drawImage(art.ramp, l - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
+    ctx.restore();
+    return true;
+  },
+  'part.tile': ({ ctx, shape, s }) => {
+    const art = getArt();
+    if (!art) return false;
+    const { w, h } = boxSize(shape, s);
+    const dw = w * 1.18, dh = h * 1.02;
+    ctx.drawImage(art.domino, -dw / 2, -dh / 2, dw, dh);
+    return true;
+  },
+  'part.bed': ({ ctx, s, squash }) => {
+    const art = getArt();
+    if (!art) return false;
+    const f = FRAMES.trampolineBed, m = FRAMES.trampolineMetres;
+    const dw = f.w * m.x * s, dh = f.h * m.y * s;
+    const top = -(f.centerY - f.y) * m.y * s;
+    const sag = squash * s * 0.32;
+    // Sixteen strips, each dropped along a parabola, so the bed sags in the middle.
+    const n = sag > 0.5 ? 16 : 1;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n * 2 - 1;
+      const dy = sag * (1 - t * t);
+      const sx = f.x + (f.w * i) / n, sw = f.w / n;
+      ctx.drawImage(art.trampoline, sx, f.y, sw, f.h, -dw / 2 + (dw * i) / n - 0.5, top + dy, dw / n + 1, dh);
+    }
+    return true;
+  },
+  'part.spring': ({ ctx, s, squash }) => {
+    const art = getArt();
+    if (!art) return false;
+    const f = FRAMES.trampolineSprings, m = FRAMES.trampolineMetres;
+    const bed = FRAMES.trampolineBed;
+    const dw = f.w * m.x * s, dh = f.h * m.y * s * (1 - squash * 0.35);
+    const top = (f.y - bed.centerY) * m.y * s + squash * s * 0.2;
+    ctx.drawImage(art.trampoline, f.x, f.y, f.w, f.h, -dw / 2, top, dw, dh);
+    return true;
+  },
+};
 
 // ---- ball -----------------------------------------------------------------------
 
@@ -510,5 +611,6 @@ export const PARTS: Record<string, PartDraw> = {
 };
 
 export function drawPart(id: string, p: PartContext): void {
+  if (painted[id]?.(p)) return;
   (PARTS[id] ?? plate)(p);
 }
