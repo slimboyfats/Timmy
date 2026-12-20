@@ -35,6 +35,7 @@ try {
   await page.goto(server.url + '?capture');
   await page.waitForFunction(() => 'document' in globalThis && (window as unknown as { __sandbox?: unknown }).__sandbox);
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600); // let the tray finish sliding in
   await page.screenshot({ path: `${OUT}sandbox-edit.png` });
 
   await (await hooks(page)).evaluate((h) => h.select(2));
@@ -66,8 +67,10 @@ try {
     small.on('pageerror', (e) => errors.push(String(e)));
     await small.goto(server.url + '?capture');
     await small.waitForFunction(() => (window as unknown as { __sandbox?: unknown }).__sandbox, null, { timeout: 15000 }).catch(() => undefined);
+    await small.waitForTimeout(600); // let the tray finish sliding in
     await (await hooks(small)).evaluate((h) => { h.go(); h.step(240); }).catch((e) => errors.push(String(e)));
     if (name === 'Pixel 7 landscape') await small.screenshot({ path: `${OUT}sandbox-phone.png` });
+    if (name === 'Galaxy Tab S4 landscape') await small.screenshot({ path: `${OUT}sandbox-android-tablet.png` });
     if (errors.length || (await small.locator('.crash').count())) failures.push(`${name}: ${errors.join('; ') || 'crash screen'}`);
     await ctx.close();
   }
@@ -134,7 +137,7 @@ try {
   await browser.close();
   await server.close();
 }
-console.log('captures/m1/: sandbox-edit.png, sandbox-selected.png, sandbox-dragging.png, sandbox-placed.png, sandbox-phone.png, sandbox-run.gif, sandbox-run-sheet.png');
+console.log('captures/m1/: sandbox-edit.png, sandbox-selected.png, sandbox-dragging.png, sandbox-placed.png, sandbox-phone.png, sandbox-android-tablet.png, sandbox-run.gif, sandbox-run-sheet.png');
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
