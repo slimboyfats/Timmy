@@ -418,11 +418,11 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
       )}
 
       <div className="corner corner-left">
-        <button className="round small" aria-label="Ångra" onClick={undo} disabled={running || history.length === 0}>
+        <button className="round small art btn-undo" aria-label="Ångra" onClick={undo} disabled={running || history.length === 0}>
           <UndoIcon />
         </button>
         <button
-          className="round small"
+          className="round small art btn-clear"
           aria-label="Töm"
           onClick={() => {
             setLayout({ ...layout, placements: [] });
@@ -436,11 +436,11 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
 
       <div className="corner corner-right">
         {running ? (
-          <button className="round big stop" aria-label="Stopp" onClick={stop}>
+          <button className="round big stop art" aria-label="Stopp" onClick={stop}>
             <StopIcon />
           </button>
         ) : (
-          <button className="round big go" aria-label="Kör" onClick={go}>
+          <button className="round big go art" aria-label="Kör" onClick={go}>
             <PlayIcon />
           </button>
         )}
@@ -448,17 +448,17 @@ export function Sandbox({ content, captureMode }: { content: Content; captureMod
 
       {toolbar && selected !== null && sel && (
         <div className="toolbar" style={{ left: toolbar.left, top: toolbar.top }}>
-          <button className="round small" aria-label="Vrid vänster" onClick={() => tryChange(selected, { angleStep: sel.angleStep + 1 })}>
+          <button className="round small art btn-rotate-left" aria-label="Vrid vänster" onClick={() => tryChange(selected, { angleStep: sel.angleStep + 1 })}>
             <RotateLeftIcon />
           </button>
-          <button className="round small" aria-label="Vrid höger" onClick={() => tryChange(selected, { angleStep: sel.angleStep - 1 })}>
+          <button className="round small art btn-rotate-right" aria-label="Vrid höger" onClick={() => tryChange(selected, { angleStep: sel.angleStep - 1 })}>
             <RotateRightIcon />
           </button>
-          <button className="round small" aria-label="Spegla" onClick={() => tryChange(selected, { flipped: !sel.flipped })}>
+          <button className="round small art btn-flip" aria-label="Spegla" onClick={() => tryChange(selected, { flipped: !sel.flipped })}>
             <FlipIcon />
           </button>
           <button
-            className="round small danger"
+            className="round small danger art btn-trash"
             aria-label="Ta bort"
             onClick={() => {
               setLayout({ ...layout, placements: layout.placements.filter((_, i) => i !== selected) });

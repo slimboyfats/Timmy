@@ -8,6 +8,7 @@
 import { WORLD } from '@timmy/shared';
 import { SCENE } from './palette.ts';
 import { toScreen, type View } from './view.ts';
+import { FRAMES, getArt, type Art } from './art.ts';
 
 /** A tiny fixed generator for decoration placement (display only, not the sim). */
 function lcg(seed: number) {
@@ -125,8 +126,58 @@ function sunAt(w: number, view: View) {
   return { x: w * 0.36, y: Math.max(view.scale * 0.7, top + view.scale * 0.55), r: view.scale * 0.6 };
 }
 
+/**
+ * The painted backdrop: the landscape scaled to cover the screen with its
+ * meadow meeting the play ground, the ground strip tiled along y = 0, and
+ * bushes and a rock framing both ends of the world.
+ */
+function drawPainted(ctx: CanvasRenderingContext2D, w: number, h: number, view: View, art: Art) {
+  const s = view.scale;
+  const ground = view.originY;
+  const img = art.backdrop;
+  const row = img.height * FRAMES.backdropGroundRow;
+  const k = Math.max(w / img.width, ground / row);
+  const iw = img.width * k;
+  ctx.fillStyle = '#7cc0f0';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, (w - iw) / 2, ground - row * k, iw, img.height * k);
+
+  // Framing decorations, standing on the ground at the edges of the world.
+  const left = toScreen(view, 0, 0).x, right = toScreen(view, WORLD.width, 0).x;
+  const deco = (im: HTMLImageElement, x: number, height: number, mirror = false) => {
+    const dh = s * height, dw = (im.width / im.height) * dh;
+    ctx.save();
+    ctx.translate(x, ground + s * 0.12);
+    if (mirror) ctx.scale(-1, 1);
+    ctx.drawImage(im, -dw / 2, -dh, dw, dh);
+    ctx.restore();
+  };
+  deco(art.deco.bush, left - s * 0.6, 1.6);
+  deco(art.deco.grass, left + s * 0.25, 1.1);
+  deco(art.deco.rock, right + s * 0.55, 1.0, true);
+  deco(art.deco.berries, right - s * 0.1, 0.95, true);
+
+  // The ground strip, tiled.
+  const g = art.ground;
+  const gh = s * 1.6;
+  const gw = (g.width / g.height) * gh;
+  const gy = ground - (FRAMES.groundTopRow / g.height) * gh;
+  for (let x = -((w / 2) % gw) - gw; x < w; x += gw) ctx.drawImage(g, Math.floor(x), gy, Math.ceil(gw) + 1, gh);
+  ctx.fillStyle = '#4a2a14';
+  ctx.fillRect(0, gy + gh - 1, w, h);
+
+  // A soft vignette pulls the eye to the middle.
+  const vig = ctx.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.5, w / 2, h * 0.45, Math.max(w, h) * 0.85);
+  vig.addColorStop(0, 'rgba(10, 30, 60, 0)');
+  vig.addColorStop(1, 'rgba(10, 30, 60, 0.18)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
 /** The backdrop. Drawn once per size into an offscreen canvas. */
 export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, view: View) {
+  const art = getArt();
+  if (art) return drawPainted(ctx, w, h, view, art);
   const s = view.scale;
   const ground = view.originY;
   const rand = lcg(7);
@@ -377,7 +428,7 @@ export function makeAmbient(w: number, view: View): Ambient {
   const rand = lcg(42);
   const top = toScreen(view, 0, WORLD.height).y;
   const clouds: Cloud[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < (getArt() ? 0 : 5); i++) {
     const r = s * (0.38 + rand() * 0.35);
     const sprite = cloudSprite(r, view.dpr, 100 + i);
     clouds.push({

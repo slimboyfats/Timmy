@@ -247,6 +247,54 @@ html, body, #root {
   .tray-item .label { font-size: 9px; padding: 3px 6px 4px; border-radius: 7px; }
 }
 
+/* Painted buttons: the art carries the shape, outline, gloss and icon. */
+.round.art,
+.round.art.go,
+.round.art.stop {
+  background: center / contain no-repeat;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 7px 6px rgba(20, 40, 80, 0.35));
+}
+.round.art::before { display: none; }
+.round.art svg { display: none; }
+.round.art:active:not(:disabled) { transform: translateY(3px) scale(0.93); box-shadow: none; filter: drop-shadow(0 3px 3px rgba(20, 40, 80, 0.35)); }
+.round.art:disabled { opacity: 0.5; filter: grayscale(0.6) drop-shadow(0 4px 4px rgba(20, 40, 80, 0.25)); }
+.round.art.go { background-image: url('./art/btn-go.png'); animation: bob 1.6s ease-in-out infinite; }
+.round.art.stop { background-image: url('./art/btn-stop.png'); }
+.round.art.go::after, .round.art.stop::after { inset: 4px; }
+.round.art.btn-undo { background-image: url('./art/btn-undo.png'); }
+.round.art.btn-clear { background-image: url('./art/btn-clear.png'); }
+.round.art.btn-rotate-left { background-image: url('./art/btn-rotate-left.png'); }
+.round.art.btn-rotate-right { background-image: url('./art/btn-rotate-right.png'); }
+.round.art.btn-flip { background-image: url('./art/btn-flip.png'); }
+.round.art.btn-trash { background-image: url('./art/btn-trash.png'); }
+.toolbar .round.art { box-shadow: none; filter: drop-shadow(0 4px 3px rgba(20, 40, 80, 0.3)); }
+@keyframes bob { 50% { transform: translateY(-4px) scale(1.04); } }
+
+/* The tray is a painted wooden shelf. */
+.tray {
+  background: url('./art/shelf.jpg') center top / auto 100% repeat-x, #c27a33;
+  border-top: 5px solid #4a2410;
+  box-shadow: inset 0 3px 0 rgba(255, 220, 160, 0.6), 0 -8px 20px rgba(40, 30, 10, 0.35);
+}
+.tray-item {
+  background: radial-gradient(circle at 50% 35%, #fffdf5 0%, #fff4dc 55%, #f3ddb0 100%);
+  border: 4px solid #4a2410;
+  box-shadow: inset 0 -7px 0 rgba(150, 90, 30, 0.22), inset 0 4px 0 #fff, 0 6px 0 #4a2410, 0 12px 16px rgba(40, 20, 5, 0.4);
+}
+.tray-item .label {
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  text-shadow: 0 2px 0 #4a2410, 2px 0 0 #4a2410, -2px 0 0 #4a2410, 0 -2px 0 #4a2410, 1.5px 1.5px 0 #4a2410, -1.5px 1.5px 0 #4a2410, 1.5px -1.5px 0 #4a2410, -1.5px -1.5px 0 #4a2410, 0 4px 0 #4a2410;
+  padding: 0 4px 4px;
+}
+@media (max-height: 500px) {
+  .tray-item .label { font-size: 10px; padding: 0 2px 2px; }
+  .tray-item { border-width: 3px; }
+}
+
 /* The Sandbox is landscape: in portrait, ask to turn the device. */
 .rotate-hint {
   position: absolute;

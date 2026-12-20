@@ -4,6 +4,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { bundledContent } from '@timmy/content';
 import { initPhysics } from '@timmy/sim';
+import { loadArt } from './render/art.ts';
 import { Sandbox } from './sandbox/Sandbox.tsx';
 import { CrashScreen, ErrorBoundary, describe } from './ui/Crash.tsx';
 
@@ -20,7 +21,7 @@ function App() {
   const [crash, setCrash] = useState<string | null>(null);
   useEffect(() => {
     reportCrash = (m) => setCrash((c) => c ?? m);
-    initPhysics().then(
+    Promise.all([initPhysics(), loadArt()]).then(
       () => setReady(true),
       (e: unknown) => setCrash(`Physics engine failed to start.\n${describe(e)}`),
     );
